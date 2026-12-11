@@ -127,7 +127,8 @@ body[data-sec=docs] #top,body[data-sec=docs] #stage,body[data-sec=docs] #mast .a
 .lb{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:0;padding:3px 8px;border-radius:6px;border:1.5px solid #fff;background:var(--c);color:#fff;font-size:10.5px;letter-spacing:.03em;white-space:nowrap;box-shadow:0 2px 8px #0003}
 .lb.dim{opacity:.45}
 .lb.done::before{content:'✓ '}
-body.clean #labels{display:none}
+body.clean #labels,body.sin-letreros #labels,body.sin-letreros #scene,body.sin-letreros #hint{display:none}
+#mast #signs-t[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 body.menu-closed #top,body.clean #top,body.clean #mast,body.clean #scene,body.clean #mini,body.clean #motion,body.clean #hint{display:none}
 body.menu-closed #stage{left:0}
 body.clean #stage{inset:0}
@@ -164,6 +165,7 @@ body.clean #exit-clean{display:block}
   </nav>
   <div class="actions">
     <button id="menu-t" aria-controls="top" aria-expanded="true">Menú</button>
+    <button id="signs-t" aria-pressed="true" title="Prender o apagar los letreros sobre la casa">Letreros</button>
     <button id="clean-t">Vista limpia</button>
   </div>
 </header>
@@ -981,6 +983,14 @@ for(const button of document.querySelectorAll('.dl'))button.onclick=async()=>{
   }catch(error){button.textContent=error?.code==='declined'?label:'No se pudo'}
   finally{button.disabled=false;setTimeout(()=>{button.textContent=label},2500)}
 };
+
+/* ---------- letreros: título de la vista, ayuda y etiquetas de obra ---------- */
+function setSigns(on,keep){
+  document.body.classList.toggle('sin-letreros',!on);$('signs-t').setAttribute('aria-pressed',String(on));
+  if(keep)try{localStorage.setItem('vp17-letreros',on?'1':'0')}catch(e){}
+}
+$('signs-t').onclick=()=>setSigns(document.body.classList.contains('sin-letreros'),true);
+{let on=true;try{on=localStorage.getItem('vp17-letreros')!=='0'}catch(e){}setSigns(on)}
 
 /* ---------- arranque ---------- */
 // Variante que va dentro de la app instalada: solo el recorrido, con liga de regreso.
