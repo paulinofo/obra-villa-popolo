@@ -1429,6 +1429,7 @@ const MENU = [['alcance','Alcance de la obra'],['candidatos','Candidatos y cotiz
               ['materiales','Materiales estimados'],
               ['pendientes','Dudas por aclarar'],
               ['lamina','Lámina de cotas · imprimir'],['paseo','Paseo 3D por dentro'],
+              ['recorrido','Recorrido 3D con muebles'],
               ['ajustes','Ajustes']]
 
 function dibujaMas () {
@@ -1446,6 +1447,8 @@ function dibujaMas () {
       /* El paseo es otra página de la misma dirección: lee los pisos de este
          aparato y trae su botón para regresar. */
       if (a.dataset.sub === 'paseo') { location.href = 'paseo.html?app=1'; return }
+      /* El recorrido amueblado se arma en ~/Proyectos/Villa-Popolo-17 (build.py). */
+      if (a.dataset.sub === 'recorrido') { location.href = 'recorrido.html'; return }
       subMas = a.dataset.sub; dibujaMas()
     })
     return
