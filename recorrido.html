@@ -61,7 +61,7 @@ summary{padding:3px 0 6px}
 #exit-clean{position:absolute;top:14px;right:14px;display:none;z-index:7}
 /* ---------- secciones ---------- */
 #volver{flex:none;color:var(--paper);text-decoration:none;font-weight:600;font-size:14px;border:1px solid #646b60;background:#343d35;border-radius:7px;padding:8px 12px;margin-right:2px}
-body[data-solo] #nav{visibility:hidden}
+body[data-solo] #nav button[data-sec=obra],body[data-solo] .solo-no{display:none}
 #nav{display:flex;gap:4px;margin:0 auto 0 26px;overflow-x:auto;min-width:0;scrollbar-width:none}
 #mast .actions{flex:none}
 #nav button{background:transparent;border-color:transparent;color:#d9d3c4;font-size:14px;padding:8px 14px;white-space:nowrap}
@@ -137,8 +137,7 @@ body.clean #exit-clean{display:block}
   :root{--bar:53px;--side:0px}
   body[data-sec=obra]{--side:0px}
   body[data-sec=obra] #top{width:min(348px,calc(100% - 42px))}
-  body:not([data-solo]) #mast h1{display:none}
-  #mast h1{font-size:22px}
+  #mast h1{display:none}
   #nav{margin-left:0}
   #nav button{font-size:12.5px;padding:6px 9px}
   #docs{padding:20px 12px 60px}
@@ -231,22 +230,22 @@ body.clean #exit-clean{display:block}
 <section id="docs" hidden><div class="col">
   <h2>Renders</h2><p class="sub">Acabados provisionales según la referencia de la diseñadora.</p>
   <div class="two">
-    <figure><a href="renders/cocina-desde-comedor.png" target="_blank" rel="noopener"><img src="renders/cocina-desde-comedor.png" loading="lazy" width="1800" height="1188" alt="Cocina con isla de mármol, tres bancos tapizados, colgantes de latón y gabinetes taupe"></a>
-      <figcaption><b>Cocina desde el comedor</b><a href="renders/cocina-desde-comedor.png" download>Descargar</a></figcaption></figure>
-    <figure><a href="planos/vestidor-recamara-1.html"><img src="planos/vestidor-recamara-1.png?v=abierto" loading="lazy" width="1100" height="740" alt="Clóset junto a la puerta de la Recámara 1, con acceso directo"></a>
-      <figcaption><b>Clóset de Recámara 1</b><a href="planos/vestidor-recamara-1.html">Croquis</a></figcaption></figure>
+    <figure><a href="archivos/renders/cocina-desde-comedor.png" target="_blank" rel="noopener"><img src="archivos/renders/cocina-desde-comedor.png" loading="lazy" width="1800" height="1188" alt="Cocina con isla de mármol, tres bancos tapizados, colgantes de latón y gabinetes taupe"></a>
+      <figcaption><b>Cocina desde el comedor</b><a href="archivos/renders/cocina-desde-comedor.png" download>Descargar</a></figcaption></figure>
+    <figure><a href="archivos/planos/vestidor-recamara-1.html"><img src="archivos/planos/vestidor-recamara-1.png?v=abierto" loading="lazy" width="1100" height="740" alt="Clóset junto a la puerta de la Recámara 1, con acceso directo"></a>
+      <figcaption><b>Clóset de Recámara 1</b><a href="archivos/planos/vestidor-recamara-1.html">Croquis</a></figcaption></figure>
   </div>
   <h2>Planos</h2><p class="sub">Propuestas de remodelación y láminas originales. Toca un plano para ampliarlo.</p>
   <div class="zoomable">
-    <figure><img src="planos/banos_propuesta.png" loading="lazy" alt="División del baño principal: estado actual y propuesta de dos baños"><figcaption><span><b>División del baño principal</b> · estado actual y propuesta</span><span>Primer nivel</span></figcaption></figure>
-    <figure><img src="planos/planta_baja.jpg" loading="lazy" alt="Plano de planta baja"><figcaption><span><b>Planta baja</b> · lámina 1</span><span>Esc. 1:50</span></figcaption></figure>
-    <figure><img src="planos/primer_nivel.jpg" loading="lazy" alt="Plano de primer nivel"><figcaption><span><b>Primer nivel</b> · lámina 2</span><span>Esc. 1:50</span></figcaption></figure>
-    <figure><img src="planos/fachada.jpg" loading="lazy" alt="Fachada principal"><figcaption><span><b>Fachada principal</b> · lámina 3</span><span>Esc. 1:50</span></figcaption></figure>
+    <figure><img src="archivos/planos/banos_propuesta.png" loading="lazy" alt="División del baño principal: estado actual y propuesta de dos baños"><figcaption><span><b>División del baño principal</b> · estado actual y propuesta</span><span>Primer nivel</span></figcaption></figure>
+    <figure><img src="archivos/planos/planta_baja.jpg" loading="lazy" alt="Plano de planta baja"><figcaption><span><b>Planta baja</b> · lámina 1</span><span>Esc. 1:50</span></figcaption></figure>
+    <figure><img src="archivos/planos/primer_nivel.jpg" loading="lazy" alt="Plano de primer nivel"><figcaption><span><b>Primer nivel</b> · lámina 2</span><span>Esc. 1:50</span></figcaption></figure>
+    <figure><img src="archivos/planos/fachada.jpg" loading="lazy" alt="Fachada principal"><figcaption><span><b>Fachada principal</b> · lámina 3</span><span>Esc. 1:50</span></figcaption></figure>
   </div>
   <h2>Archivos</h2><p class="sub">Para AutoCAD, imprimir o mandar por WhatsApp.</p>
   <div class="files">
     <div class="file"><div><b>Planos DXF para AutoCAD</b><small>ZIP con 4 archivos: planta baja, primer nivel actual, primer nivel con la propuesta (capas PROP-*) y fachada. En metros.</small></div><button class="dl" data-k="zip">Descargar ZIP</button></div>
-    <div class="file"><div><b>Clóset de Recámara 1</b><small>Lámina con dimensiones y ubicación en primer nivel</small><div class="links"><a href="planos/vestidor-recamara-1.html">Croquis</a><a href="#obra-closet">Verlo en la obra</a></div></div><button class="dl" data-k="closet">Descargar PDF</button></div>
+    <div class="file"><div><b>Clóset de Recámara 1</b><small>Lámina con dimensiones y ubicación en primer nivel</small><div class="links"><a href="archivos/planos/vestidor-recamara-1.html">Croquis</a><a class="solo-no" href="#obra-closet">Verlo en la obra</a></div></div><button class="dl" data-k="closet">Descargar PDF</button></div>
     <div class="file"><div><b>Plano de los baños</b><small>Imagen PNG</small></div><button class="dl" data-k="png">Descargar PNG</button></div>
   </div>
   <p class="fine" style="margin-top:16px">Medidas tomadas de los planos vectoriales; verificar en obra antes de construir.</p>
@@ -967,9 +966,9 @@ const zoom=$('zoom');
 for(const img of document.querySelectorAll('#docs .zoomable img'))img.onclick=()=>{zoom.querySelector('img').src=img.src;zoom.style.display='block';zoom.scrollTo(0,0)};
 zoom.onclick=()=>{zoom.style.display='none'};
 addEventListener('keydown',e=>{if(e.key==='Escape')zoom.style.display='none'});
-let dxfP=null;const loadDxf=()=>dxfP||(dxfP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='descargas/dxf.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)}));
+let dxfP=null;const loadDxf=()=>dxfP||(dxfP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='archivos/descargas/dxf.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)}));
 const dlApi=(async()=>{try{return window.claude?await window.claude.use('downloads'):null}catch(e){return null}})();
-const FILES={png:['planos/banos_propuesta.png','Villa_Popolo_17_banos_propuesta.png'],closet:['planos/closet-recamara-1.pdf','Villa_Popolo_17_closet_recamara_1.pdf']};
+const FILES={png:['archivos/planos/banos_propuesta.png','Villa_Popolo_17_banos_propuesta.png'],closet:['archivos/planos/closet-recamara-1.pdf','Villa_Popolo_17_closet_recamara_1.pdf']};
 for(const button of document.querySelectorAll('.dl'))button.onclick=async()=>{
   const label=button.textContent;button.disabled=true;
   try{let name,blob;
@@ -986,10 +985,10 @@ for(const button of document.querySelectorAll('.dl'))button.onclick=async()=>{
 /* ---------- arranque ---------- */
 // Variante que va dentro de la app instalada: solo el recorrido, con liga de regreso.
 const SOLO=!!document.body.dataset.solo;
-if(SOLO)$('volver').hidden=false;
+if(SOLO){$('volver').hidden=false;document.title='Villa Popolo 17 · recorrido y planos'}
 if(!V)$('load').textContent=document.body.dataset.solo?'El modelo 3D no cargó: necesita internet.':'El modelo 3D no cargó (necesita internet). La obra, los planos y los archivos sí están disponibles.';
 function route(){
-  if(SOLO)return;
+  if(SOLO){if(location.hash==='#docs')setSec('docs',true);return}
   const h=location.hash.slice(1),old={rem:'obra',fot:'docs',pla:'docs',des:'docs',planos:'docs',closet:'obra-closet'}[h]||h;
   if(old==='obra-closet'){setSec('obra',true);sel=null;select('closet')}
   else if(old==='obra'||old==='docs')setSec(old,true);
