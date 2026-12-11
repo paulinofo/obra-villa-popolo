@@ -377,6 +377,24 @@ summary {
     display: none;
   }
 }
+#volver-limpia {
+  display: none;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 7;
+  color: var(--paper);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  border: 1px solid #646b60;
+  background: #343d35;
+  border-radius: 7px;
+  padding: 8px 12px;
+}
+body.clean[data-solo] #volver-limpia {
+  display: block;
+}
 body[data-solo] #nav button[data-sec=obra],
 body[data-solo] .solo-no {
   display: none;
@@ -937,6 +955,7 @@ body.clean #exit-clean {
 <div id="labels"></div>
 <div id="scene" aria-live="polite"><h2 id="scene-title">Planta baja</h2><span id="where">Maqueta</span></div>
 <button id="exit-clean">Salir de vista limpia</button>
+<a id="volver-limpia" href="./">‹ Menú principal</a>
 <details id="motion"><summary>Movimiento</summary>
 <div id="pad" aria-label="Mando">
   <button id="k-tl" title="Voltear a la izquierda">⟲</button><button id="k-f" title="Avanzar">▲</button><button id="k-tr" title="Voltear a la derecha">⟳</button>
