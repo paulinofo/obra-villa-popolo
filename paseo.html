@@ -14,15 +14,15 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfdde6;color:#fff;font:15px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-#vista{position:fixed;inset:0;touch-action:none;cursor:grab}
+#vista{position:fixed;top:0;right:0;bottom:0;left:0;touch-action:none;cursor:grab}
 #vista:active{cursor:grabbing}
 .vidrio{background:rgba(18,22,26,.72);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:16px}
-#hud{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 12px);padding:10px 14px;max-width:min(60vw,360px);pointer-events:none}
+#hud{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 12px);padding:10px 14px;max-width:360px;max-width:min(60vw,360px);pointer-events:none}
 #hud small{display:block;font-size:13px;opacity:.75}
-#cuarto{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.05;text-wrap:balance}
+#cuarto{font-size:28px;font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.05;text-wrap:balance}
 #det{font-size:14px;opacity:.9;margin-top:3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #det i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid #fff5}
-#plano{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:min(36vw,220px);aspect-ratio:1;padding:6px;cursor:crosshair}
+#plano{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:220px;width:min(36vw,220px);aspect-ratio:1;padding:6px;cursor:crosshair}
 #plano canvas{width:100%;height:100%;display:block}
 #mandos{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);left:150px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 .b,select{min-height:44px;padding:0 15px;color:#fff;font:700 15px Figtree,system-ui,sans-serif;cursor:pointer}
@@ -39,14 +39,14 @@ a.b[hidden]{display:none}
 #palanca{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);width:120px;height:120px;border-radius:50%;touch-action:none}
 #perilla{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(243,239,231,.92);box-shadow:0 3px 10px #0006}
 #ayuda{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);padding:9px 16px;font-size:14px;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none;transition:opacity .6s}
-#velo{position:fixed;inset:0;background:#0d1013;opacity:0;pointer-events:none;transition:opacity .25s}
-#carga{position:fixed;inset:0;display:grid;place-items:center;background:#1b2024;font-size:18px;font-weight:700;text-align:center;padding:24px}
+#velo{position:fixed;top:0;right:0;bottom:0;left:0;background:#0d1013;opacity:0;pointer-events:none;transition:opacity .25s}
+#carga{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;background:#1b2024;font-size:18px;font-weight:700;text-align:center;padding:24px}
 @media(max-width:600px){#mandos{left:146px}#mandos select{max-width:150px}#hud{max-width:calc(100vw - 24px - min(36vw,220px) - 12px)}#ayuda{bottom:calc(env(safe-area-inset-bottom) + 240px)}}
 /* En iPad/teléfono el desenfoque del vidrio se recalcula en CADA cuadro sobre
    el 3D que se mueve detrás: era lo que trababa el paseo. Allá va sólido. */
 @media(pointer:coarse){.vidrio{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,22,26,.86)}}
 @media(prefers-reduced-motion:reduce){#velo,#ayuda{transition:none}}
-</style></head><body>
+@supports not (aspect-ratio:1){.gasto>*+*,.interruptor>*+*,.fila-merma>*+*,.tipo>*+*{margin-left:9px}nav>*+*{margin-left:4px}#mandos>*{margin:4px}#det i{margin-right:7px}#plano{width:220px;height:220px}}</style></head><body>
 <div id="carga">Levantando la casa de los planos…</div>
 <div id="vista"></div>
 <div id="hud" class="vidrio"><small id="nivelTxt">Planta baja</small><div id="cuarto">—</div><div id="det"></div></div>
@@ -63,6 +63,63 @@ a.b[hidden]{display:none}
 </div>
 <div id="ayuda" class="vidrio">Arrastra para mirar · flechas, WASD o la palanca para caminar · toca el piso para ir ahí</div>
 <div id="velo"></div>
+<script>(function(){if(!/github\.io$/.test(location.hostname)&&location.search.indexOf('diag')<0)return;
+var Z=["#vista", "#vista canvas", "#carga", "#plano", "#mandos", "#palanca"],id=(Date.now()%100000000).toString(36),t0=Date.now(),err=[],n=0;
+addEventListener('error',function(e){err.push((e.message||('recurso '+((e.target&&(e.target.src||e.target.href))||'')))+' @'+(e.lineno||0)+':'+(e.colno||0))},true);
+addEventListener('unhandledrejection',function(e){err.push('promesa: '+String(e.reason&&e.reason.message||e.reason))});
+['error','warn'].forEach(function(k){var o=console[k];console[k]=function(){try{err.push(k+': '+[].slice.call(arguments).map(String).join(' ').slice(0,400))}catch(x){}return o.apply(console,arguments)}});
+function caja(q){var e=document.querySelector(q);if(!e)return 'no';var r=e.getBoundingClientRect(),c=getComputedStyle(e);return Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+c.display+' '+c.position}
+function manda(etapa){var v={pag:location.pathname.split('/').pop()||'portada',etapa:etapa,ms:Date.now()-t0,ua:navigator.userAgent,sola:!!navigator.standalone,sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),url:location.search+location.hash,win:innerWidth+'x'+innerHeight+' dpr'+devicePixelRatio,three:typeof THREE,err:err.slice(0,8),z:{}};
+for(var i=0;i<Z.length;i++)v.z[Z[i]]=caja(Z[i]);var cs=document.querySelectorAll('canvas');v.lienzos=[].slice.call(cs).map(function(c){return c.width+'x'+c.height}).join(' ');
+try{var x=new XMLHttpRequest();x.open('POST','https://paulinofo.pythonanywhere.com/api/torneo/vp-diag-recorrido-0001/scores');x.setRequestHeader('X-Torneo-Token','9eb0b306ada4cdd025982f97f18c0da3');x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({celdas:[{d:0,jid:id+'-'+(n++),h:0,v:JSON.stringify(v),t:Date.now()}]}))}catch(e){}}
+manda('inicio');addEventListener('load',function(){manda('load')});setTimeout(function(){manda('5s')},5000);setTimeout(function(){manda('15s')},15000)})();</script>
+<script>/* Lo que le falta a un Safari viejo (iPadOS 12) para que la app funcione igual.
+   Va primero en el paquete. La sintaxis moderna la baja esbuild; aquí van las funciones del navegador. */
+(function(){
+  var mq=window.matchMedia&&Object.getPrototypeOf(matchMedia('all'));
+  if(mq&&!mq.addEventListener)mq.addEventListener=function(t,f){this.addListener(f)};
+
+  if(!window.ResizeObserver)window.ResizeObserver=function(cb){
+    var els=[],run=function(){if(els.length)cb(els.map(function(el){return {target:el}}))};
+    addEventListener('resize',run);addEventListener('orientationchange',function(){setTimeout(run,300)});
+    this.observe=function(el){els.push(el);setTimeout(run,0)};this.unobserve=function(el){els=els.filter(function(x){return x!==el})};this.disconnect=function(){els=[]};
+  };
+
+  if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(p){o[p[0]]=p[1]});return o};
+
+  /* Sin eventos de puntero (llegaron en iPadOS 13): se fabrican a partir de los toques.
+     El evento sale siempre del elemento donde empezó el toque, que es lo que hace setPointerCapture. */
+  if(!window.PointerEvent){
+    Element.prototype.setPointerCapture=Element.prototype.releasePointerCapture=function(){};
+    var lastTap=0,lastX=0,lastY=0;
+    var send=function(type,t,src){
+      var e=document.createEvent('Event');e.initEvent(type,type!=='pointerleave',true);
+      e.pointerId=t.identifier+2;e.pointerType='touch';e.isPrimary=true;e.button=0;e.buttons=type==='pointerup'?0:1;
+      e.clientX=t.clientX;e.clientY=t.clientY;e.pageX=t.pageX;e.pageY=t.pageY;e.shiftKey=false;
+      t.target.dispatchEvent(e);
+      if(e.defaultPrevented&&src.cancelable)src.preventDefault();
+    };
+    var each=function(ev,type){for(var i=0;i<ev.changedTouches.length;i++)send(type,ev.changedTouches[i],ev)};
+    var opt={capture:true,passive:false};
+    document.addEventListener('touchstart',function(ev){each(ev,'pointerdown')},opt);
+    document.addEventListener('touchmove',function(ev){
+      each(ev,'pointermove');
+      // El lienzo 3D y el minimapa se arrastran: que la página no se mueva debajo.
+      if(ev.target.tagName==='CANVAS'&&ev.cancelable)ev.preventDefault();
+    },opt);
+    document.addEventListener('touchend',function(ev){
+      each(ev,'pointerup');
+      var t=ev.changedTouches[0],now=Date.now();
+      if(ev.target.tagName==='CANVAS'&&t){   // doble toque = doble clic (caminar a ese punto)
+        if(now-lastTap<350&&Math.abs(t.clientX-lastX)<30&&Math.abs(t.clientY-lastY)<30){
+          var d=document.createEvent('Event');d.initEvent('dblclick',true,true);d.clientX=t.clientX;d.clientY=t.clientY;ev.target.dispatchEvent(d);lastTap=0;
+        }else{lastTap=now;lastX=t.clientX;lastY=t.clientY}
+      }
+    },opt);
+    document.addEventListener('touchcancel',function(ev){each(ev,'pointercancel')},opt);
+  }
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -265,6 +322,8 @@ addEventListener('keydown', ev => { if (ev.target.tagName === 'SELECT') return; 
 addEventListener('keyup', ev => { tecla[ev.key.toLowerCase()] = false })
 function humano () { if (!tocado) { tocado = 1; $('#ayuda').style.opacity = 0 } if (tour.on) paraTour() }
 setTimeout(() => { $('#ayuda').style.opacity = 0 }, 9000)
+/* Safari 12 no conoce touch-action:none: sin esto la página se arrastra bajo el dedo. */
+document.addEventListener('touchmove', ev => { if (ev.cancelable) ev.preventDefault() }, { passive: false })
 const vista = $('#vista'); let arr = null
 vista.addEventListener('pointerdown', ev => { arr = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, t: performance.now(), id: ev.pointerId }; vista.setPointerCapture(ev.pointerId) })
 vista.addEventListener('pointermove', ev => { if (!arr || ev.pointerId !== arr.id) return
