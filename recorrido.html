@@ -90,6 +90,7 @@ body[data-sec=docs] #top,body[data-sec=docs] #stage,body[data-sec=docs] #mast .a
 .fine{font-size:12px;color:var(--muted);line-height:1.45}
 #zoom{position:fixed;inset:0;background:rgba(20,18,15,.93);display:none;overflow:auto;z-index:20;cursor:zoom-out}
 #zoom img{display:block;width:200%;max-width:none;margin:0 auto}
+#zoom-x{position:fixed;top:14px;right:14px;z-index:21;background:var(--paper);font-size:15px;padding:10px 16px;box-shadow:0 4px 16px #0006}
 /* ---------- obra ---------- */
 #o-sum{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 13px 10px}
 #o-pct{font:400 40px/1 'Instrument Serif',Georgia,serif}
@@ -234,8 +235,8 @@ body.clean #exit-clean{display:block}
 <section id="docs" hidden><div class="col">
   <h2>Renders</h2><p class="sub">Acabados provisionales según la referencia de la diseñadora.</p>
   <div class="two">
-    <figure><a href="./archivos/renders/cocina-desde-comedor.png" target="_blank" rel="noopener"><img src="./archivos/renders/cocina-desde-comedor.png" loading="lazy" width="1800" height="1188" alt="Cocina con isla de mármol, tres bancos tapizados, colgantes de latón y gabinetes taupe"></a>
-      <figcaption><b>Cocina desde el comedor</b><a href="./archivos/renders/cocina-desde-comedor.png" download>Descargar</a></figcaption></figure>
+    <figure class="zoomable"><img src="./archivos/renders/cocina-desde-comedor.png" loading="lazy" width="1800" height="1188" alt="Cocina con isla de mármol, tres bancos tapizados, colgantes de latón y gabinetes taupe">
+      <figcaption><b>Cocina desde el comedor</b><button class="dl" data-k="render">Guardar imagen</button></figcaption></figure>
     <figure><a href="./archivos/planos/vestidor-recamara-1.html"><img src="./archivos/planos/vestidor-recamara-1.png?v=abierto" loading="lazy" width="1100" height="740" alt="Clóset junto a la puerta de la Recámara 1, con acceso directo"></a>
       <figcaption><b>Clóset de Recámara 1</b><a href="./archivos/planos/vestidor-recamara-1.html">Croquis</a></figcaption></figure>
   </div>
@@ -248,13 +249,13 @@ body.clean #exit-clean{display:block}
   </div>
   <h2>Archivos</h2><p class="sub">Para AutoCAD, imprimir o mandar por WhatsApp.</p>
   <div class="files">
-    <div class="file"><div><b>Planos DXF para AutoCAD</b><small>ZIP con 4 archivos: planta baja, primer nivel actual, primer nivel con la propuesta (capas PROP-*) y fachada. En metros.</small></div><button class="dl" data-k="zip">Descargar ZIP</button></div>
-    <div class="file"><div><b>Clóset de Recámara 1</b><small>Lámina con dimensiones y ubicación en primer nivel</small><div class="links"><a href="./archivos/planos/vestidor-recamara-1.html">Croquis</a><a class="solo-no" href="#obra-closet">Verlo en la obra</a></div></div><button class="dl" data-k="closet">Descargar PDF</button></div>
-    <div class="file"><div><b>Plano de los baños</b><small>Imagen PNG</small></div><button class="dl" data-k="png">Descargar PNG</button></div>
+    <div class="file"><div><b>Planos DXF para AutoCAD</b><small>ZIP con 4 archivos: planta baja, primer nivel actual, primer nivel con la propuesta (capas PROP-*) y fachada. En metros.</small></div><button class="dl" data-k="zip">Guardar ZIP</button></div>
+    <div class="file"><div><b>Clóset de Recámara 1</b><small>Lámina con dimensiones y ubicación en primer nivel</small><div class="links"><a href="./archivos/planos/vestidor-recamara-1.html">Croquis</a><a class="solo-no" href="#obra-closet">Verlo en la obra</a></div></div><button class="dl" data-k="closet">Guardar PDF</button></div>
+    <div class="file"><div><b>Plano de los baños</b><small>Imagen PNG</small></div><button class="dl" data-k="png">Guardar PNG</button></div>
   </div>
   <p class="fine" style="margin-top:16px">Medidas tomadas de los planos vectoriales; verificar en obra antes de construir.</p>
 </div></section>
-<div id="zoom"><img alt=""></div>
+<div id="zoom"><button id="zoom-x">✕ Cerrar</button><img alt=""></div>
 <script>/* Si el 3D falla, que se lea por qué en vez de quedarse en gris. */
 window.__fallas=[];addEventListener('error',function(e){var t=e.message||(e.target&&(e.target.src||e.target.href)?'no se pudo bajar '+(e.target.src||e.target.href):'');if(t)window.__fallas.push(t)},true);
 addEventListener('unhandledrejection',function(e){window.__fallas.push(String(e.reason&&e.reason.message||e.reason))});</script>
@@ -971,18 +972,22 @@ function select(id,fromMap){
 /* ---------- planos y descargas ---------- */
 const zoom=$('zoom');
 for(const img of document.querySelectorAll('#docs .zoomable img'))img.onclick=()=>{zoom.querySelector('img').src=img.src;zoom.style.display='block';zoom.scrollTo(0,0)};
-zoom.onclick=()=>{zoom.style.display='none'};
+zoom.onclick=()=>{zoom.style.display='none'};   // tocar la imagen o «Cerrar»
 addEventListener('keydown',e=>{if(e.key==='Escape')zoom.style.display='none'});
 let dxfP=null;const loadDxf=()=>dxfP||(dxfP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='./archivos/descargas/dxf.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)}));
 const dlApi=(async()=>{try{return window.claude?await window.claude.use('downloads'):null}catch(e){return null}})();
-const FILES={png:['./archivos/planos/banos_propuesta.png','Villa_Popolo_17_banos_propuesta.png'],closet:['./archivos/planos/closet-recamara-1.pdf','Villa_Popolo_17_closet_recamara_1.pdf']};
+const FILES={render:['./archivos/renders/cocina-desde-comedor.png','Villa_Popolo_17_cocina.png'],png:['./archivos/planos/banos_propuesta.png','Villa_Popolo_17_banos_propuesta.png'],closet:['./archivos/planos/closet-recamara-1.pdf','Villa_Popolo_17_closet_recamara_1.pdf']};
 for(const button of document.querySelectorAll('.dl'))button.onclick=async()=>{
   const label=button.textContent;button.disabled=true;
   try{let name,blob;
     if(button.dataset.k==='zip'){await loadDxf();name='Villa_Popolo_17_planos_DXF.zip';blob=new Blob([Uint8Array.from(atob(window.DXFZIP),c=>c.charCodeAt(0))],{type:'application/zip'})}
     else{const [url,file]=FILES[button.dataset.k],r=await fetch(url);if(!r.ok)throw new Error('No se encontró el archivo');name=file;blob=await r.blob()}
-    const api=await dlApi;
+    const api=await dlApi,file=new File([blob],name,{type:blob.type||'application/octet-stream'});
     if(api)await api.save({filename:name,data:blob});
+    // iPad y teléfono: la hoja de compartir (Guardar en Archivos, AirDrop, WhatsApp). Abrir el archivo
+    // en la app instalada ocuparía toda la pantalla sin botón de atrás.
+    else if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){
+      try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')throw e}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
     button.textContent='Listo';
   }catch(error){button.textContent=error?.code==='declined'?label:'No se pudo'}
