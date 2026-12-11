@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vestidor · Recámara 1 · Villa Popolo 17</title>
+<style>
+:root{color-scheme:light;background:#eeeae1;color:#292b25;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:1090px;padding:clamp(18px,4vw,52px);margin:auto}
+header{margin-bottom:22px}header p{margin:0;color:#635e52}h1{font:400 clamp(35px,6vw,62px)/1.05 Georgia,serif;margin:7px 0 12px}
+button{border:1px solid #b6b3a5;background:#faf7ef;color:#292b25;padding:10px 15px;border-radius:8px;font:600 14px system-ui;cursor:pointer}
+button[aria-pressed=true]{background:#294a40;color:white;border-color:#294a40}
+button:focus-visible{outline:2px solid #986442;outline-offset:3px}
+.controls{display:flex;gap:8px;margin-bottom:10px}figure{margin:0;background:#fffdf7;border:1px solid #d4cbbd;border-radius:14px;overflow:hidden}
+canvas,.render img{display:block;width:100%;height:auto}
+.render{margin-bottom:22px}figcaption{padding:10px 17px;border-top:1px solid #e4dcd0;color:#524c40;font-size:14px}
+.notes{display:flex;gap:10px 24px;flex-wrap:wrap;margin:15px 0 8px;padding:0;list-style:none}
+.notes li{display:flex;align-items:center;gap:7px}.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;background:#437360}.window{background:#91b8c4}
+small{color:#62594e}
+</style>
+<main>
+  <header><p>Villa Popolo 17 · Recámara 1</p><h1>Vestidor junto a la puerta</h1><p>El clóset va al lado de la puerta, hacia el ventanal. El escritorio vuelve a su sitio.</p></header>
+  <figure class="render">
+    <a href="vestidor-recamara-1.png?v=abierto"><img src="vestidor-recamara-1.png?v=abierto" width="1100" height="740" alt="Clóset de encino claro junto a la puerta, visto desde el interior de la recámara"></a>
+    <figcaption>Vista desde la recámara · acabado de encino claro ilustrativo</figcaption>
+  </figure>
+  <div class="controls" aria-label="Comparar distribución"><button id="propuesta" aria-pressed="true">Propuesta</button><button id="actual" aria-pressed="false">Actual</button></div>
+  <p><a href="../../recorrido.html#ves-r1">Ver el clóset dentro de la recámara en 3D</a> · <a href="closet-recamara-1.pdf">Lámina PDF</a></p>
+  <figure>
+    <canvas id="planta" width="1280" height="940" role="img" aria-label="Planta de la Recámara 1 con un clóset lineal junto a la puerta"></canvas>
+    <figcaption id="detalle" aria-live="polite">Clóset de 1.30 × 0.60 m junto a la puerta, con acceso directo desde la recámara.</figcaption>
+  </figure>
+  <ul class="notes"><li><i class="swatch"></i>Clóset</li><li><i class="swatch window"></i>Ventanal existente</li></ul>
+  <small>Croquis sobre el modelo del proyecto. Medidas propuestas, por confirmar en sitio.</small>
+</main>
+<script>
+const plan={"wallsPN":[[[4.48,3.37],[6.99,3.35],[7.01,3.36],[7.01,3.4],[7.08,3.5],[6.7,3.52],[4.71,3.54],[4.66,3.55],[4.58,3.61],[4.56,3.6],[4.56,3.47],[4.53,3.42],[4.48,3.39]],[[-0.01,0.0],[12.62,-0.01],[19.05,0.43],[19.14,0.45],[19.09,1.17],[18.98,1.28],[18.92,1.23],[18.95,0.68],[18.88,0.6],[14.35,0.28],[14.21,0.29],[14.14,0.37],[14.14,3.12],[14.21,3.2],[14.79,3.25],[14.79,3.4],[14.71,3.41],[13.97,3.35],[13.97,0.34],[13.94,0.29],[13.85,0.25],[12.62,0.17],[11.77,0.18],[11.7,0.26],[11.7,3.1],[11.74,3.16],[11.82,3.19],[13.11,3.19],[13.13,3.2],[13.13,3.36],[11.12,3.37],[11.1,3.36],[11.1,3.2],[11.46,3.18],[11.53,3.1],[11.53,0.26],[11.46,0.18],[7.8,0.18],[7.73,0.26],[7.73,1.04],[7.48,1.27],[7.37,1.16],[7.37,1.14],[7.53,0.99],[7.56,0.94],[7.56,0.26],[7.52,0.2],[7.44,0.17],[0.41,0.18],[0.35,0.24],[0.34,0.32],[1.96,3.34],[2.03,3.39],[2.01,3.42],[2.15,3.67],[2.04,3.67],[1.93,3.65]],[[10.64,10.04],[10.59,9.99],[9.84,8.58],[9.77,8.33],[9.75,8.1],[9.77,7.81],[9.85,7.51],[9.93,7.36],[9.93,7.3],[9.88,7.29],[9.88,7.17],[9.92,7.16],[9.88,5.9],[9.77,5.89],[9.16,5.94],[9.12,5.96],[9.12,7.15],[9.19,7.16],[9.19,7.28],[9.01,7.28],[9.0,5.85],[9.07,5.84],[9.03,5.3],[8.99,5.24],[8.96,5.22],[8.84,5.21],[7.32,5.33],[7.19,5.37],[7.15,5.43],[7.15,5.46],[7.13,5.47],[6.98,5.47],[6.96,5.26],[6.96,3.97],[7.06,3.95],[7.23,3.95],[7.33,3.91],[7.37,3.85],[7.37,3.79],[7.27,3.67],[7.27,3.62],[7.31,3.61],[7.37,3.56],[7.41,3.56],[7.73,3.91],[7.73,4.07],[7.64,4.09],[7.2,4.12],[7.14,4.18],[7.13,5.08],[7.16,5.13],[7.2,5.16],[7.31,5.17],[8.93,5.03],[9.0,4.95],[8.97,4.57],[9.25,4.54],[9.26,4.72],[9.2,4.74],[9.16,4.8],[9.23,5.69],[9.29,5.75],[9.34,5.76],[9.93,5.71],[9.95,5.72],[9.96,5.76],[10.0,5.76],[10.05,7.16],[10.16,7.02],[10.39,6.82],[11.76,6.08],[11.8,6.02],[11.8,5.87],[11.7,4.62],[11.66,4.56],[11.63,4.54],[11.51,4.53],[10.87,4.58],[10.8,4.6],[10.52,4.61],[10.51,4.7],[10.48,4.65],[10.4,4.62],[9.98,4.65],[9.97,4.48],[11.78,4.34],[11.85,4.35],[11.99,6.15],[10.46,6.98],[10.31,7.1],[10.12,7.31],[9.99,7.53],[9.91,7.77],[9.89,7.99],[9.9,8.21],[10.0,8.56],[10.12,8.75],[10.63,9.72],[10.69,9.78],[10.77,9.79],[10.82,9.84],[10.85,9.93]]],"winPN":[[[7.28,3.71],[7.09,3.53],[7.1,3.48],[7.04,3.42],[7.03,3.36],[6.99,3.33],[6.92,3.33],[6.92,1.52],[7.34,1.12],[7.38,1.1],[7.35,1.16],[7.48,1.29],[7.53,1.25],[7.53,1.27],[7.17,1.62],[7.17,3.25],[7.44,3.55],[7.44,3.57],[7.39,3.53],[7.25,3.62],[7.25,3.67]]]};
+const canvas=document.querySelector('#planta');
+const ctx=canvas.getContext('2d');
+const scale=185, ox=-1110, oy=106;
+const X=x=>x*scale+ox, Y=y=>y*scale+oy;
+const closet={x:7.78,y:3.51,w:1.30,d:.60};
+function rect(x,y,w,d,color,edge){
+  ctx.fillStyle=color;ctx.fillRect(X(x),Y(y),w*scale,d*scale);
+  if(edge){ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.strokeRect(X(x),Y(y),w*scale,d*scale)}
+}
+function poly(points,color){
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));
+  ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function label(message,x,y,{size=25,color='#292b25',align='center',weight=600}={}){
+  ctx.textAlign=align;ctx.textBaseline='middle';ctx.font=weight+' '+size+'px system-ui';ctx.fillStyle=color;ctx.fillText(message,X(x),Y(y));
+}
+function arrow(start,end,color,both=false){
+  const tip=(a,b)=>{
+    const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    ctx.moveTo(X(b[0]-.062*Math.cos(angle-.55)),Y(b[1]-.062*Math.sin(angle-.55)));
+    ctx.lineTo(X(b[0]),Y(b[1]));
+    ctx.lineTo(X(b[0]-.062*Math.cos(angle+.55)),Y(b[1]-.062*Math.sin(angle+.55)));
+  };
+  ctx.beginPath();ctx.moveTo(X(start[0]),Y(start[1]));ctx.lineTo(X(end[0]),Y(end[1]));
+  tip(start,end);if(both)tip(end,start);
+  ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
+}
+function draw(proposal){
+  ctx.fillStyle='#f8f4eb';ctx.fillRect(0,0,canvas.width,canvas.height);
+  poly([[7.73,.18],[11.53,.18],[11.53,3.1],[11.1,3.37],[11.18,4.40],[7.73,4.07],[7.73,3.91],[7.17,3.25],[7.17,1.62],[7.73,1.04]],'#fffdf8');
+  plan.wallsPN.forEach(p=>poly(p,'#353730'));
+  plan.winPN.forEach(p=>poly(p,'#91b8c4'));
+  rect(9.52,1.10,2.0,1.6,'#d5c3a8','#887b69');
+  rect(9.56,1.20,1.46,1.40,'#f8f2e7');
+  rect(11.04,1.24,.36,.61,'#fffdf7','#b7ab98');
+  rect(11.04,1.95,.36,.61,'#fffdf7','#b7ab98');
+  rect(11.12,.50,.40,.50,'#bca483','#887b69');
+  rect(11.12,2.80,.40,.50,'#bca483','#887b69');
+  label('Cama',10.25,1.92);
+  label('Ventanal',6.53,2.43,{size:22,color:'#345c69'});
+  rect(7.70,.19,1.20,.55,'#cbb08c','#8a7354');
+  label('Escritorio',8.30,.46,{size:22});
+  rect(8.08,.89,.44,.42,'#ebe1ce','#8a7354');
+  // Giro de la puerta desde las coordenadas de su bisagra en el modelo.
+  ctx.beginPath();
+  ctx.arc(X(9.266),Y(4.531),.70*scale,-Math.PI/2,0);
+  ctx.setLineDash([8,6]);ctx.strokeStyle='#a99b85';ctx.lineWidth=2;ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(X(9.266),Y(4.531));ctx.lineTo(X(9.214),Y(3.833));
+  ctx.strokeStyle='#a46e46';ctx.lineWidth=6;ctx.stroke();
+  if(proposal){
+    rect(closet.x,closet.y,closet.w,closet.d,'#437360','#315648');
+    for(const x of [8.21,8.65])rect(x,3.53,.011,.56,'#b7d1bf');
+    label('Clóset · 1.30 m',8.43,3.80,{color:'#fff',size:22});
+  }else{
+    rect(7.38,2.67,.75,.70,'#ebe1ce','#8a7354');
+    label('Sillón',7.75,3.02,{size:19});
+  }
+  label('Recámara 1',10.38,3.60,{size:28});
+  arrow([9.65,4.45],[9.65,4.02],'#635e52');
+  label('Desde el pasillo',10.63,4.41,{size:22,color:'#635e52'});
+}
+const buttons=[document.querySelector('#propuesta'),document.querySelector('#actual')];
+buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((other,j)=>other.setAttribute('aria-pressed',String(i===j)));
+  draw(i===0);
+  canvas.setAttribute('aria-label',i===0?'Recámara con clóset lineal':'Recámara con escritorio, sillón y cama');
+  document.querySelector('#detalle').textContent=i===0
+    ?'Clóset de 1.30 × 0.60 m junto a la puerta, con acceso directo desde la recámara.'
+    :'Distribución actual según el recorrido 3D.';
+});
+draw(true);
+</script>
