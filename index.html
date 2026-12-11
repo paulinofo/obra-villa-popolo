@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Villa Popolo · pisos</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Villa Popolo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icono.png">
 <style>
   :root{
     --tinta:#1b1f24; --suave:#6b7280; --linea:#dcdfe4; --fondo:#f6f6f4;
@@ -167,6 +172,30 @@
   .tipo .muestra{width:15px;height:15px;margin:0;flex:0 0 auto}
   .trabajos{margin-top:16px;display:grid;gap:8px}
   .trabajos .guia{margin:0 0 2px}
+  /* iPad y pantallas anchas: las listas no se estiran de orilla a orilla, se
+     quedan en una columna cómoda al centro. La lámina sí ocupa todo. */
+  @media (min-width:820px){
+    #resumen>*,#gastos>*,#mas>*{max-width:780px;margin-left:auto;margin-right:auto}
+    #mas>.lamina{max-width:none}
+    #mas>.atras{display:block} }
+  /* La ficha guardada abajo dejaba asomar su sombra en pantallas altas. */
+  #ficha:not(.abierto){box-shadow:none}
+  .lamina .marco{overflow:auto;margin:6px -4px 10px;-webkit-overflow-scrolling:touch}
+  .lamina img{display:block;width:100%;cursor:zoom-in}
+  .lamina .marco.grande img{width:260%;max-width:none;cursor:zoom-out}
+  .lamina td.muros{white-space:normal;text-align:left;color:var(--suave);font-size:11.5px}
+  @media print{
+    @page{size:landscape;margin:9mm}
+    html,body{height:auto;overflow:visible;display:block;background:#fff}
+    header,#velo,#ficha,.atras,.noimprime{display:none!important}
+    main{overflow:visible}
+    .vista{display:none!important;position:static}
+    #mas.activa{display:block!important;overflow:visible;padding:0}
+    .tarjeta{border:0;padding:0;overflow:visible}
+    .lamina{break-before:page}
+    .lamina .marco{overflow:visible;margin:0}
+    .lamina .marco img,.lamina .marco.grande img{width:100%;break-inside:avoid}
+    .lamina table{break-before:page} }
   @media (min-width:640px){ .tipos{grid-template-columns:repeat(3,1fr)}
     #ficha{left:50%;right:auto;width:560px;transform:translate(-50%,102%);border-radius:20px 20px 0 0}
     #ficha.abierto{transform:translate(-50%,0)} }
@@ -501,7 +530,8 @@ else estrenaLaminado()
    valor del píxel dice a qué espacio pertenece, así que tocar el plano
    y pintar un espacio son la misma operación: leer ese píxel.         */
 const lienzo = document.getElementById('lienzo')
-const ctx = lienzo.getContext('2d', { alpha:false })
+const lienzoCtx = lienzo.getContext('2d', { alpha:false })
+const ctx = lienzoCtx
 const niveles = {}
 let nivelActivo = 'pb'
 const vista = { esc:1, dx:0, dy:0 }
@@ -631,15 +661,22 @@ function veta (tag) {
   }
 }
 
+/* Normalmente se pinta en la pantalla. La lámina para imprimir pone aquí un
+   lienzo aparte, del tamaño del plano entero, y llama al MISMO pinta(): así
+   la lámina no puede decir otra cosa que el mapa. */
+let destino = null
+const areaPinta = () => destino ? { width:destino.w, height:destino.h } : lienzo.getBoundingClientRect()
+
 function pinta () {
   const n = niveles[nivelActivo]
-  const r = lienzo.getBoundingClientRect()
-  const dpr = Math.min(devicePixelRatio || 1, 2)
-  if (lienzo.width !== Math.round(r.width*dpr) || lienzo.height !== Math.round(r.height*dpr)) {
+  const r = areaPinta()
+  const ctx = destino ? destino.c : lienzoCtx
+  const dpr = destino ? destino.dpr : Math.min(devicePixelRatio || 1, 2)
+  if (!destino && (lienzo.width !== Math.round(r.width*dpr) || lienzo.height !== Math.round(r.height*dpr))) {
     lienzo.width = Math.round(r.width*dpr); lienzo.height = Math.round(r.height*dpr)
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  ctx.fillStyle = '#f6f6f4'; ctx.fillRect(0, 0, r.width, r.height)
+  ctx.fillStyle = destino ? '#ffffff' : '#f6f6f4'; ctx.fillRect(0, 0, r.width, r.height)
   if (!n || !n.listo) return
   ctx.save()
   ctx.translate(vista.dx, vista.dy); ctx.scale(vista.esc, vista.esc)
@@ -737,7 +774,7 @@ function chocan (a, b) {
 
 function dibujaCotas (c, ocupado) {
   const n = niveles[nivelActivo]; if (!n || !n.listo) return []
-  const r = lienzo.getBoundingClientRect()
+  const r = areaPinta()
   c.save()
   c.textAlign = 'center'; c.textBaseline = 'middle'
   c.font = '600 10px -apple-system,system-ui,sans-serif'
@@ -1390,16 +1427,26 @@ function dibujaForma (conserva) {
 let subMas = 'menu'
 const MENU = [['alcance','Alcance de la obra'],['candidatos','Candidatos y cotizaciones'],
               ['materiales','Materiales estimados'],
-              ['pendientes','Dudas por aclarar'],['ajustes','Ajustes']]
+              ['pendientes','Dudas por aclarar'],
+              ['lamina','Lámina de cotas · imprimir'],['paseo','Paseo 3D por dentro'],
+              ['ajustes','Ajustes']]
 
 function dibujaMas () {
   const n = document.getElementById('mas')
+  /* La lámina no se rehace con cada sincronización si nada de lo que dibuja
+     cambió: se perdería el acercamiento y lo recorrido. */
+  if (subMas === 'lamina' && n.querySelector('.lamina') &&
+      ['pb', 'n1'].every(t => laminaCache[t] && laminaCache[t].firma === JSON.stringify([S.piso, S.nombre]))) return
   if (subMas === 'menu') {
     const dudas = Object.values(S.dudas || {}).filter(d => d && d.estatus === 'abierto').length
     n.innerHTML = `<div class="tarjeta menu">${MENU.map(([id, nom]) =>
       `<a href="#" data-sub="${id}">${nom}${id === 'pendientes' && dudas ? ` <b>· ${dudas}</b>` : ''} <span>›</span></a>`).join('')}</div>`
     n.querySelectorAll('[data-sub]').forEach(a => a.onclick = (ev) => {
-      ev.preventDefault(); subMas = a.dataset.sub; dibujaMas()
+      ev.preventDefault()
+      /* El paseo es otra página de la misma dirección: lee los pisos de este
+         aparato y trae su botón para regresar. */
+      if (a.dataset.sub === 'paseo') { location.href = 'paseo.html?app=1'; return }
+      subMas = a.dataset.sub; dibujaMas()
     })
     return
   }
@@ -1408,12 +1455,13 @@ function dibujaMas () {
   const atras = (subMas === 'candidatos' && candActivo) ? ''
     : `<a href="#" id="atras" class="atras">‹ Más</a>`
   n.innerHTML = atras + ({ alcance:vistaAlcance, candidatos:vistaCandidatos,
-                           materiales:vistaMateriales,
+                           materiales:vistaMateriales, lamina:vistaLamina,
                            pendientes:vistaDudas, ajustes:vistaAjustes }[subMas])()
   const volver = document.getElementById('atras')
   if (volver) volver.onclick = (ev) => { ev.preventDefault(); subMas = 'menu'; dibujaMas() }
   if (subMas === 'ajustes') enganchaAjustes()
   if (subMas === 'candidatos') enganchaCandidatos()
+  if (subMas === 'lamina') enganchaLamina()
   if (subMas === 'pendientes') n.querySelectorAll('[data-duda]').forEach(b => b.onclick = () => {
     const id = b.dataset.duda, d = S.dudas[id]
     pon('d:' + id, { ...d, estatus: d.estatus === 'abierto' ? 'cerrado' : 'abierto' })
@@ -1599,15 +1647,70 @@ function vistaMateriales () {
     </div>` + bloques
 }
 
+/* ------------------------------------------------------------------
+   Lámina de cotas: el plano entero de cada nivel con todas las medidas que
+   caben, y debajo la lista completa por espacio (las que no caben en el
+   dibujo, como los 17 tramos del vestíbulo, ahí sí están). Se imprime o se
+   guarda como PDF desde el botón; en el iPad sale la hoja de compartir.     */
+const ESC_LAMINA = 1.6, ORILLA_LAMINA = 18
+const laminaCache = {}
+
+function laminaDe (tag) {
+  const n = niveles[tag]; if (!n || !n.listo) return null
+  const firma = JSON.stringify([S.piso, S.nombre])
+  if (laminaCache[tag] && laminaCache[tag].firma === firma) return laminaCache[tag]
+  const w = Math.round(n.W*ESC_LAMINA + 2*ORILLA_LAMINA)
+  const h = Math.round(n.H*ESC_LAMINA + 2*ORILLA_LAMINA), dpr = 2
+  const cv = document.createElement('canvas'); cv.width = w*dpr; cv.height = h*dpr
+  const antes = { nivel:nivelActivo, vista:{ ...vista }, abierto }
+  nivelActivo = tag; abierto = null
+  Object.assign(vista, { esc:ESC_LAMINA, dx:ORILLA_LAMINA, dy:ORILLA_LAMINA })
+  destino = { c:cv.getContext('2d', { alpha:false }), w, h, dpr }
+  let hecho
+  try { hecho = pinta() }
+  finally { destino = null; nivelActivo = antes.nivel; abierto = antes.abierto; Object.assign(vista, antes.vista) }
+  return (laminaCache[tag] = { firma, url:cv.toDataURL('image/png'), cotas:hecho ? hecho.cotas.length : 0 })
+}
+
+function vistaLamina () {
+  const hojas = ['pb', 'n1'].map(tag => {
+    const l = laminaDe(tag)
+    if (!l) return `<div class="tarjeta"><p class="guia">Cargando ${NIVELES[tag]}…</p></div>`
+    const filas = espacios.filter(e => e.nivel === tag && !/^Vacío/.test(e.nombre))
+      .sort((a, b) => b.m2 - a.m2)
+      .map(e => {
+        const muros = cotasDe(e).filter(s => s.m >= COTA_MIN).map(s => nMetros(s.m))
+        return `<tr><td>${nombreDe(e)}</td><td>${nMetros(e.m2)} m²</td>
+          <td class="muros">${muros.join(' · ') || '—'}</td></tr>`
+      }).join('')
+    return `<div class="tarjeta lamina">
+      <h2>${NIVELES[tag]} · Villa Popolo 17</h2>
+      <div class="marco"><img src="${l.url}" alt="Plano acotado de ${NIVELES[tag]}"></div>
+      <table><tr><th>Espacio</th><th>Área</th><th style="text-align:left">Muros (m), siguiendo el contorno</th></tr>${filas}</table>
+    </div>`
+  }).join('')
+  return `<div class="tarjeta noimprime">
+      <h2>Lámina de cotas</h2>
+      <p class="guia">Muro interior a muro interior, del mismo contorno que da los m²;
+      aproximadas, ±5 cm por muro. Toca el plano para verlo grande. En el dibujo
+      van las que caben; la lista de abajo trae todas.</p>
+      <button class="btn" id="imprimir" style="margin-top:10px">Imprimir o guardar PDF</button>
+    </div>` + hojas
+}
+
+function enganchaLamina () {
+  const b = document.getElementById('imprimir'); if (b) b.onclick = () => window.print()
+  document.querySelectorAll('.lamina .marco').forEach(m => m.onclick = () => m.classList.toggle('grande'))
+}
+
 function vistaDudas () {
   const ds = Object.entries(S.dudas || {}).map(([id, d]) => ({ id, ...d }))
   if (!ds.length) return '<div class="tarjeta"><p class="guia">Nada todavía.</p></div>'
   const abiertas = ds.filter(d => d.estatus === 'abierto')
   return `<div class="tarjeta">
       <h2>Dudas · ${abiertas.length} abiertas de ${ds.length}</h2>
-      <p class="guia">Salieron de leer la cotización de Guzmán. Varias siguen
-      valiendo para el contratista nuevo: son las preguntas que hay que hacerle
-      antes de firmar.</p>
+      <p class="guia">Lo que falta aclarar con los contratistas y los datos que
+      faltan para que las cuentas cuadren (comprobantes, precios).</p>
     </div>` + ds.map(d => `<div class="tarjeta">
       <p>${d.importa || ''}</p>
       ${d.dice ? `<p class="guia">Decía: ${d.dice}</p>` : ''}
